@@ -1,63 +1,64 @@
 # Price Agent Orchestrator
 
-**Price Agent Orchestrator**, rakip fiyatlarını otonom olarak analiz eden, pazar konumlandırmasını değerlendiren ve yerel veri tabanındaki (veya e-ticaret sistemindeki) fiyatları dinamik olarak optimize eden yapay zeka tabanlı bir **Multi-Agent (Çoklu-Ajan)** sistemidir.
+**Price Agent Orchestrator** is an AI-driven **Multi-Agent** system that autonomously analyzes competitor pricing, evaluates market positioning, and dynamically optimizes prices in a local database (or e-commerce system).
 
+The project is built with **LangGraph**, **Browser-Use (Playwright)**, **LangChain (OpenAI)**, and **FastAPI**, offering a production-ready, thread-safe, and resilient architecture.
 
-## 🚀 Temel Özellikler
+## 🚀 Key Features
 
-- **Otonom Tarayıcı Ajanı (Scouter):** Playwright ve `browser-use` entegrasyonu  ürün bağlantılarını Chrome üzerinden açar, HTML yapılarını okur ve ürünün güncel fiyatını  çıkarır.
-- **Stratejik Analist Ajanı (Analyst):** veri tabanındaki mevcut fiyat ile rakibin fiyatını kıyaslar. Pazar rekabetine uygun olarak mantıksal bir karar verir (`UP`, `DOWN`, `HOLD`) ve yeni bir fiyat önerir.
-- **Veri Tabanı Optimize Edici (Optimizer):** Analistin verdiği karara göre, `threading.Lock()` ile korunan yerel veri tabanını (`products.json`) güvenli ve eşzamanlı (thread-safe) olarak günceller.
-- **Dayanıklı Akış Yönetimi:** Scouter tarafında oluşabilecek sayfa yüklenmeme sorunlarına karşı **Tenacity** kütüphanesiyle `Exponential Backoff` (otomatik yeniden deneme) ve LangGraph **Conditional Routing** yetenekleri entegredir.
-- **FastAPI Backend:**  bir REST API (`/api/v1/price-check`) üzerinden istemcilere açılmıştır.
-- **LangSmith İzlenebilirliği:** Ajanların saniye saniye ne düşündüğünü, kaç token harcadığını görmek için tam kapsamlı LangSmith observability entegrasyonu mevcuttur.
+- **Autonomous Scouter Agent:** Uses Playwright and `browser-use` integration to open competitor product links via Chrome, read HTML structures, and accurately extract current prices.
+- **Strategic Analyst Agent:** Compares the current price in the database with the competitor's price. It makes logical decisions (`UP`, `DOWN`, `HOLD`) based on market competition and suggests a new price.
+- **Database Optimizer Agent:** Based on the Analyst's decision, it securely and concurrently (thread-safe) updates the local database (`products.json`) protected by `threading.Lock()`.
+- **Resilient Workflow Management:** Integrates **Tenacity** for `Exponential Backoff` (automatic retries) and LangGraph **Conditional Routing** to handle page load failures on the Scouter side.
+- **FastAPI Backend:** Exposes the system to clients via a clean REST API (`/api/v1/price-check`).
+- **LangSmith Observability:** Full LangSmith observability integration to monitor agents' reasoning steps and token usage second by second.
 
-## 🛠️ Kullanılan Teknolojiler
+## 🛠️ Technology Stack
 
 - **Framework:** [LangGraph](https://python.langchain.com/v0.1/docs/langgraph/), [FastAPI](https://fastapi.tiangolo.com/)
-- **Yapay Zeka (LLM):** OpenAI  via `langchain-openai`
-- **Web Otomasyonu:** `browser-use` (Playwright)
-- **Yardımcı Araçlar:** `tenacity` (Retry Mekanizması), `pydantic` (Veri Doğrulama ve Şema)
+- **AI (LLM):** OpenAI via `langchain-openai`
+- **Web Automation:** `browser-use` (Playwright)
+- **Utilities:** `tenacity` (Retry Mechanism), `pydantic` (Data Validation and Schema)
 
-## 📦 Kurulum
+## 📦 Installation
 
-1. **Projeyi Klonlayın:**
+1. **Clone the Project:**
    ```bash
-   git clone <repo-url>
-   cd price-agent-orchestrator
+   git clone https://github.com/esraturul/Price-Agent-Orchestrator.git
+   cd Price-Agent-Orchestrator
    ```
 
-2. **Gerekli Kütüphaneleri Yükleyin:**
-   Kendi sanal ortamınızı (Conda, venv vb.) aktif ettikten sonra:
+2. **Install Dependencies:**
+   After activating your virtual environment (Conda, venv, etc.):
    ```bash
    pip install -r requirements.txt
    ```
 
-3. **Çevre Değişkenlerini Ayarlayın:**
-   Proje kök dizininde bir `.env` dosyası oluşturun ve gizli anahtarlarınızı girin:
+3. **Set Environment Variables:**
+   Create a `.env` file in the project root and enter your secret keys:
    ```env
-   # Gerekli
-   OPENAI_API_KEY=sk-sizin-openai-api-anahtariniz
+   # Required
+   OPENAI_API_KEY=sk-your-openai-api-key
 
-   # İsteğe Bağlı (LangSmith Tracing Açmak İçin)
+   # Optional (To Enable LangSmith Tracing)
    LANGCHAIN_TRACING_V2=true
-   LANGCHAIN_API_KEY=sizin-langchain-anahtariniz
+   LANGCHAIN_API_KEY=your-langchain-key
    LANGCHAIN_PROJECT=price-agent-orchestrator
    ```
 
-## ⚙️ Kullanım
+## ⚙️ Usage
 
-Uygulamanın üretim standardında (FastAPI) ayağa kalkması için Uvicorn kullanıyoruz. Terminalde proje kök dizinindeyken şu komutu çalıştırın:
+To start the application at production standard (FastAPI), run the following command from the project root in your terminal:
 
 ```bash
 PYTHONPATH=. uvicorn src.app:app --reload --host 0.0.0.0 --port 8000
 ```
 
-### API'yi Test Etme
+### Testing the API
 
-Sistem aktif olduktan sonra isteklerinizi Postman, cURL veya doğrudan tarayıcınızdan **Swagger UI** [http://localhost:8000/docs](http://localhost:8000/docs) üzerinden test edebilirsiniz.
+Once the system is active, you can test your requests via Postman, cURL, or directly from your browser using **Swagger UI** at [http://localhost:8000/docs](http://localhost:8000/docs).
 
-**Örnek cURL İsteği:**
+**Example cURL Request:**
 ```bash
 curl -X POST "http://localhost:8000/api/v1/price-check" \
      -H "Content-Type: application/json" \
@@ -67,7 +68,7 @@ curl -X POST "http://localhost:8000/api/v1/price-check" \
          }'
 ```
 
-**Örnek JSON Yanıtı:**
+**Example JSON Response:**
 ```json
 {
   "product_name": "Python_Book",
@@ -85,24 +86,24 @@ curl -X POST "http://localhost:8000/api/v1/price-check" \
 }
 ```
 
-## 📂 Proje Yapısı
+## 📂 Project Structure
 
 ```text
 price-agent-orchestrator/
 ├── src/
 │   ├── agents/
-│   │   ├── scouter.py       # Web'i tarayıp rakip fiyatı bulan ajan
-│   │   ├── analyst.py       # Mantıksal analiz ve karar ajanı
-│   │   └── optimizer.py     # Veritabanını güncelleyen ajan
+│   │   ├── scouter.py       # Scans the web to find competitor prices
+│   │   ├── analyst.py       # Logical analysis and decision agent
+│   │   └── optimizer.py     # Agent that updates the database
 │   ├── graph/
-│   │   ├── state.py         # LangGraph AgentState veri modeli
-│   │   └── workflow.py      # Node, Edge ve Conditional Routing (Akış Yönetimi)
+│   │   ├── state.py         # LangGraph AgentState data model
+│   │   └── workflow.py      # Nodes, Edges, and Conditional Routing
 │   ├── tools/
-│   │   └── db_tool.py       # Thread-safe JSON veri tabanı aracı
-│   ├── app.py               # FastAPI web sunucusu
-│   └── config.py            # Çevre değişkenleri ve LangSmith yapılandırması
-├── products.json            # Yerel veri tabanı (Mock)
-├── requirements.txt         # Paket bağımlılıkları
-├── .gitignore               # Gizli dosyalar (.env vb.)
-└── README.md                # Proje dokümantasyonu
+│   │   └── db_tool.py       # Thread-safe JSON database tool
+│   ├── app.py               # FastAPI web server
+│   └── config.py            # Environment variables and LangSmith config
+├── products.json            # Local database (Mock)
+├── requirements.txt         # Package dependencies
+├── .gitignore               # Hidden files (.env, etc.)
+└── README.md                # Project documentation
 ```
