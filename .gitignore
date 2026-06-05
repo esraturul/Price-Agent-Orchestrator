@@ -1,0 +1,30 @@
+# Environments
+.env
+.env.*
+venv/
+env/
+.venv/
+
+# Byte-compiled / optimized / DLL files
+__pycache__/
+*.py[cod]
+*$py.class
+
+# OS generated files
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+
+# IDEs and Editors
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Logs and Databases
+*.log
+# products.json # Eğer mock veri tabanındaki test değişikliklerinin git'e yansımasını istemiyorsan başındaki '#' işaretini kaldırabilirsin.
